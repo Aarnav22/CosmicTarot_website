@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Cosmic Guidance – Tarot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#05060b;           /* deep space */
+      --ink:#e8e9ff;          /* star white */
+      --nebula1:#6a00ff;      /* purple */
+      --nebula2:#0aa0ff;      /* blue */
+      --accent:#d7b3ff;       /* soft lavender */
+      --glass: rgba(255,255,255,.08);
+      --glass-stroke: rgba(255,255,255,.18);
+      --glow: 0 0 40px rgba(150,125,255,.35), 0 0 90px rgba(0,170,255,.2);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background: radial-gradient(1200px 800px at 70% -20%, rgba(110,0,255,.15), transparent 60%),
+                              radial-gradient(1000px 700px at -10% 120%, rgba(0,180,255,.12), transparent 60%), var(--bg);
+      color:var(--ink); font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      overflow-x:hidden;
+    }
+
+    /* star canvas fills page */
+    #stars{position:fixed; inset:0; z-index:-2; background:black;}
+
+    /* subtle moving mist */
+    .cosmic-mist{
+      position:fixed; inset:-10vh 0 0 0; z-index:-1; pointer-events:none;
+      background: radial-gradient(600px 300px at 10% 20%, rgba(140, 60, 255,.12), transparent 55%),
+                  radial-gradient(700px 350px at 90% 70%, rgba(20, 180, 255,.10), transparent 55%);
+      filter: blur(30px) saturate(120%);
+      animation: drift 40s ease-in-out infinite alternate;
+    }
+    @keyframes drift{from{transform:translateY(-2%)} to{transform:translateY(2%)} }
+
+    header{
+      padding: 8rem 1.25rem 4rem; text-align:center; position:relative;
+    }
+    .title{
+      font-family:Cinzel, serif; font-weight:800; letter-spacing:.06em; line-height:1.1;
+      font-size: clamp(2.2rem, 4vw + 1rem, 4rem);
+      margin:0 auto 1rem; width:min(1100px, 92vw);
+      background: linear-gradient(120deg, #fff, var(--accent) 40%, #9fd3ff 75%, #fff);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+      text-shadow: 0 0 10px rgba(255,255,255,.15);
+    }
+    .badge{
+      display:inline-block; margin-bottom:.75rem; padding:.35rem .75rem; border:1px solid var(--glass-stroke);
+      border-radius:999px; background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+      backdrop-filter: blur(6px); box-shadow: var(--glow);
+      font-weight:600; font-size:.92rem; letter-spacing:.02em;
+    }
+    .lead{
+      margin:0 auto; width:min(900px, 92vw); font-size: clamp(1rem, .7vw + .9rem, 1.15rem);
+      line-height:1.7; opacity:.92;
+    }
+
+    /* Floating packages container */
+    .packages{
+      position:relative; width:min(1100px, 94vw); margin:2.5rem auto 6rem;
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+      border: 1px solid var(--glass-stroke); border-radius: 24px; backdrop-filter: blur(10px);
+      box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.04), var(--glow);
+      padding: 1.25rem; animation: floaty 9s ease-in-out infinite;
+    }
+    @keyframes floaty{ 0%{transform:translateY(0)} 50%{transform:translateY(-8px)} 100%{transform:translateY(0)} }
+
+    .grid{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem;}
+    @media (max-width: 900px){ .grid{grid-template-columns: 1fr;}}
+
+    .card{
+      position:relative; overflow:hidden; border-radius: 20px; border:1px solid var(--glass-stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+      padding: 1.25rem; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+      min-height: 580px; /* taller for big images */
+      isolation:isolate;
+    }
+    .card:hover{ transform: translateY(-6px); box-shadow: var(--glow); border-color: rgba(255,255,255,.35); }
+
+    /* soft interactive glow over cards */
+    .card::before{
+      content:""; position:absolute; inset:-2px; z-index:-1;
+      background:
+        radial-gradient(600px 220px at var(--mx,50%) -10%, rgba(106,0,255,.18), transparent 60%),
+        radial-gradient(600px 220px at var(--mx,50%) calc(100% + 10%), rgba(10,160,255,.16), transparent 60%);
+      filter: blur(22px);
+      opacity:.55; transition: opacity .25s ease;
+    }
+    .card:hover::before{ opacity:.85; }
+
+    .card h3{ margin:.1rem 0 .25rem; font-family:Cinzel, serif; letter-spacing:.03em; }
+    .price{ font-size:1.75rem; font-weight:800; margin:.35rem 0 1rem; }
+    .pill{ display:inline-block; margin:.25rem 0 .75rem; padding:.25rem .6rem; border-radius:999px; font-size:.85rem;
+           background: rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.25)}
+
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:.5rem; cursor:pointer;
+      width:100%; border:1px solid rgba(255,255,255,.25); background: radial-gradient(120% 200% at 20% 0,
+      rgba(145,120,255,.35), rgba(0,180,255,.32) 60%, rgba(255,255,255,.06));
+      color:var(--ink); padding:.85rem 1rem; border-radius:14px; font-weight:700; letter-spacing:.02em;
+      transition: filter .2s ease, transform .2s ease; text-decoration:none;
+    }
+    .btn:hover{ filter:brightness(1.08); transform: translateY(-2px); }
+
+    ul{ margin:.2rem 0 1rem 1.2rem; opacity:.9; }
+
+    /* tarot card images */
+    .card img{
+      width: 100%;
+      max-height: 340px;      /* bigger images */
+      object-fit: contain;
+      margin: 0 auto 1rem;
+      display:block;
+      filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.75));
+      transition: transform 0.3s ease, filter 0.3s ease;
+      border-radius: 8px;
+    }
+    .card img:hover{ transform: scale(1.05); filter: drop-shadow(0 0 40px rgba(255,255,255,0.95)); }
+
+    /* modal */
+    dialog{ border:none; border-radius: 18px; padding:0; width:min(680px, 92vw); background: var(--bg); color:var(--ink);
+            box-shadow: 0 40px 120px rgba(0,0,0,.65), var(--glow); }
+    .modal-inner{ padding:1.1rem 1.1rem 1.2rem; background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03)); border: 1px solid var(--glass-stroke); border-radius:18px;}
+    .modal-header{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.6rem; }
+    .modal-title{ font-family:Cinzel, serif; font-size:1.35rem; }
+    .close{ background:none; border:1px solid rgba(255,255,255,.25); color:var(--ink); border-radius:12px; padding:.35rem .6rem; cursor:pointer; }
+    .modal-body p{ opacity:.92; line-height:1.65 }
+
+    footer{
+      position:sticky; top:100%; background: rgba(0,0,0,.35); padding: 1rem .75rem; border-top: 1px solid rgba(255,255,255,.15);
+      text-align:center; backdrop-filter: blur(6px);
+    }
+    .contact a{ color:#fff; font-weight:800; text-decoration:none; border-bottom:1px dotted rgba(255,255,255,.5)}
+
+    /* tiny sparkles over section */
+    .sparkle{ position:absolute; inset:0; pointer-events:none; background: radial-gradient(2px 2px at 20% 40%, rgba(255,255,255,.8), transparent),
+                                                    radial-gradient(2px 2px at 60% 20%, rgba(255,255,255,.7), transparent),
+                                                    radial-gradient(2px 2px at 80% 70%, rgba(255,255,255,.8), transparent);
+              animation: twinkle 6s linear infinite; }
+    @keyframes twinkle{ 50%{opacity:.5} }
+
+    .brand{ position:fixed; left:14px; top:14px; font-size:.85rem; opacity:.7 }
+  </style>
+</head>
+<body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="cosmic-mist" aria-hidden="true"></div>
+
+  <header>
+    <div class="badge">Certified Tarot Reader • Trusted Guidance</div>
+    <h1 class="title">THE COSMIC GUIDANCE – TAROT</h1>
+    <p class="lead">
+      When life feels uncertain—whether in love, career, health, or spiritual growth—Cosmic Tarot Reading becomes a guiding light.
+      Each card is a doorway, translating the language of energy and intuition into insight you can act upon.
+      Rather than predicting fate, the tarot illuminates possibilities, helping you see the path ahead with clarity and confidence.
+      Step into a session and connect with the wisdom of the universe, uncover hidden truths, and discover the guidance meant uniquely for you.
+    </p>
+  </header>
+
+  <section class="packages" aria-label="Tarot Packages">
+    <div class="sparkle"></div>
+    <div class="grid">
+      <!-- 15 min -->
+      <article class="card">
+        <span class="pill">15 minutes</span>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/d/d2/RWS_Tarot_03_Empress.jpg" alt="The Empress Tarot Card">
+        <h3>Quick Clarity</h3>
+        <div class="price">₹999</div>
+        <ul>
+          <li>1–2 focused questions</li>
+          <li>Snapshot of current energy</li>
+          <li>Actionable next steps</li>
+        </ul>
+        <button class="btn" data-plan="15">Explore benefits →</button>
+      </article>
+
+      <!-- 30 min -->
+      <article class="card">
+        <span class="pill">30 minutes</span>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/1/17/RWS_Tarot_19_Sun.jpg" alt="The Sun Tarot Card">
+        <h3>Deep Dive</h3>
+        <div class="price">₹1999</div>
+        <ul>
+          <li>3–4 questions or one area in depth</li>
+          <li>Past–Present–Future spread</li>
+          <li>Timing + probable outcomes</li>
+        </ul>
+        <button class="btn" data-plan="30">Explore benefits →</button>
+      </article>
+
+      <!-- 60 min -->
+      <article class="card">
+        <span class="pill">60 minutes</span>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/d/de/RWS_Tarot_01_Magician.jpg" alt="The Magician Tarot Card">
+        <h3>Cosmic Compass</h3>
+        <div class="price">₹2999</div>
+        <ul>
+          <li>Holistic life overview</li>
+          <li>Multiple spreads + clarifiers</li>
+          <li>Personalised guidance & rituals</li>
+        </ul>
+        <button class="btn" data-plan="60">Explore benefits →</button>
+      </article>
+    </div>
+  </section>
+
+  <dialog id="modal">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Package Benefits</div>
+        <button class="close" id="closeModal">Close</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </dialog>
+
+  <footer>
+    <div class="contact">For bookings & enquiries, contact <a href="tel:+919888314525">9888314525</a>.</div>
+  </footer>
+
+  <script>
+    /* ===== Starfield galaxy effect (rotating spiral / milky-way vibe) ===== */
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+    let stars = [], W, H, angle = 0;
+
+    function resize(){
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      makeStars();
+    }
+    function makeStars(){
+      const count = Math.min(900, Math.floor(W*H/2400));
+      stars = Array.from({length: count}, () => ({
+        x: Math.random()*W - W/2,
+        y: Math.random()*H - H/2,
+        z: Math.random()*W,
+      }));
+    }
+    function tick(){
+      ctx.fillStyle = "black";
+      ctx.fillRect(0,0,W,H);
+      angle += 0.0006;               // slow rotation for a galaxy feel
+      ctx.save();
+      ctx.translate(W/2, H/2);
+      ctx.rotate(angle);
+      for(const s of stars){
+        s.z -= 2.2;                   // starfield drift
+        if(s.z <= 0) s.z = W;
+        const k = 140 / s.z;          // perspective
+        const px = s.x * k;
+        const py = s.y * k;
+        if(px > -W/2 && px < W/2 && py > -H/2 && py < H/2){
+          const size = (1 - s.z / W) * 2.2;
+          ctx.fillStyle = `rgba(255,255,255,${1 - s.z / W})`;
+          ctx.beginPath();
+          ctx.arc(px, py, size, 0, Math.PI*2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+      requestAnimationFrame(tick);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    tick();
+
+    /* ===== Interactive glow follows mouse over each card ===== */
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width) * 100;
+        card.style.setProperty('--mx', x + '%');
+      });
+    });
+
+    /* ===== Modal benefits logic ===== */
+    const modal = document.getElementById('modal');
+    const body = document.getElementById('modalBody');
+    const title = document.getElementById('modalTitle');
+    document.getElementById('closeModal').onclick = () => modal.close();
+
+    const benefits = {
+      15: {
+        title: '15 min – Quick Clarity (₹999)',
+        html: `
+          <p><strong>Best for:</strong> A basic and generic snapshot of what's ahead and the energy around 1–2 pressing questions.</p>
+          <ul>
+            <li>Quick overview of your current energy & influences</li>
+            <li>Yes/No clarity with a brief reason</li>
+            <li>Immediate guidance for your next step</li>
+          </ul>
+          <p><em>Why upgrade to 30 minutes?</em> Get deeper context with a Past–Present–Future spread, explore multiple outcomes, and ask follow-up questions for stronger clarity.</p>
+        `
+      },
+      30: {
+        title: '30 min – Deep Dive (₹1999)',
+        html: `
+          <p><strong>Best for:</strong> Detailed guidance on one area (love, career, health, finances) or 3–4 concise questions.</p>
+          <ul>
+            <li>Past–Present–Future spread + clarifier cards</li>
+            <li>Timing indicators & probability of outcomes</li>
+            <li>Follow-ups to refine your answers</li>
+          </ul>
+          <p><em>Why upgrade to 60 minutes?</em> Gain a holistic life overview with multiple spreads, ritual suggestions, and a prioritised action plan tailored to you.</p>
+        `
+      },
+      60: {
+        title: '60 min – Cosmic Compass (₹2999)',
+        html: `
+          <p><strong>Best for:</strong> Comprehensive exploration across life domains with space for multiple spreads and deep reflection.</p>
+          <ul>
+            <li>Holistic reading across relationships, career, finances & purpose</li>
+            <li>Multiple spreads with clarifiers & parallel timelines</li>
+            <li>Personalised guidance, journaling prompts & simple rituals</li>
+            <li>Priority roadmap for the next 3–6 months</li>
+          </ul>
+          <p><em>Highest value:</em> Most time for nuanced insights, ensuring you leave with clarity, confidence, and practical steps.</p>
+        `
+      }
+    };
+
+    document.querySelectorAll('.btn[data-plan]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.plan;
+        const b = benefits[key];
+        title.textContent = b.title;
+        body.innerHTML = b.html;
+        modal.showModal();
+      });
+    });
+
+    // Close modal when clicking outside the dialog box
+    modal.addEventListener('click', (e) => {
+      const r = modal.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+        modal.close();
+      }
+    });
+  </script>
+</body>
+</html>
